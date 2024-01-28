@@ -287,21 +287,150 @@ async function PostContent({
                       {section.heading}
                     </h2>
                   )}
-                  {section.paragraphs.map((paragraph, pIdx) => {
-                    const isOpeningLead = idx === 0 && pIdx === 0;
-                    return (
-                      <p
-                        key={pIdx}
-                        className={
-                          isOpeningLead
-                            ? "text-xl leading-[1.68] text-zinc-100 sm:text-[1.32rem]"
-                            : "text-zinc-300"
+                  {section.blocks ? (
+                    <div className="space-y-6">
+                      {section.blocks.map((block, bIdx) => {
+                        if (block.type === "paragraph") {
+                          if (block.emphasis === "lead") {
+                            return (
+                              <p
+                                key={bIdx}
+                                className="text-xl leading-[1.68] text-zinc-100 sm:text-[1.32rem]"
+                              >
+                                {block.text}
+                              </p>
+                            );
+                          }
+                          if (block.emphasis === "takeaway") {
+                            return (
+                              <div
+                                key={bIdx}
+                                className="mt-8 border-t border-white/12 pt-7"
+                              >
+                                <p className="text-lg leading-[1.72] text-zinc-100">
+                                  {block.text}
+                                </p>
+                              </div>
+                            );
+                          }
+                          return (
+                            <p key={bIdx} className="text-zinc-300">
+                              {block.text}
+                            </p>
+                          );
                         }
-                      >
-                        {paragraph}
-                      </p>
-                    );
-                  })}
+
+                        if (block.type === "subheading") {
+                          return (
+                            <h3
+                              key={bIdx}
+                              className="pt-4 text-lg font-semibold tracking-[-0.015em] text-zinc-100 sm:text-xl"
+                            >
+                              {block.text}
+                            </h3>
+                          );
+                        }
+
+                        if (block.type === "code") {
+                          return (
+                            <div
+                              key={bIdx}
+                              className="overflow-hidden rounded-sm border border-white/10 bg-zinc-900/90"
+                            >
+                              {block.language && (
+                                <div className="border-b border-white/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-400">
+                                  {block.language}
+                                </div>
+                              )}
+                              <pre className="overflow-x-auto px-4 py-4 font-mono text-sm leading-relaxed text-zinc-100">
+                                <code>{block.code}</code>
+                              </pre>
+                            </div>
+                          );
+                        }
+
+                        if (block.type === "list") {
+                          return (
+                            <ul key={bIdx} className="space-y-3 pl-1">
+                              {block.items.map((item, iIdx) => (
+                                <li
+                                  key={iIdx}
+                                  className="flex items-start gap-3.5 text-zinc-300"
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full"
+                                    style={{ backgroundColor: post.accentColor }}
+                                  />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          );
+                        }
+
+                        if (block.type === "table") {
+                          return (
+                            <div
+                              key={bIdx}
+                              className="overflow-x-auto border-y border-white/10"
+                            >
+                              <table className="w-full border-collapse text-left text-sm">
+                                <thead>
+                                  <tr className="border-b border-white/10">
+                                    {block.headers.map((header, hIdx) => (
+                                      <th
+                                        key={hIdx}
+                                        className="py-3 pr-6 text-xs font-medium uppercase tracking-[0.14em] text-zinc-400"
+                                      >
+                                        {header}
+                                      </th>
+                                    ))}
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-white/[0.06]">
+                                  {block.rows.map((row, rIdx) => (
+                                    <tr key={rIdx}>
+                                      {row.map((cell, cIdx) => (
+                                        <td
+                                          key={cIdx}
+                                          className={
+                                            cIdx === 0
+                                              ? "py-3.5 pr-6 font-medium text-zinc-100"
+                                              : "py-3.5 pr-6 text-zinc-300"
+                                          }
+                                        >
+                                          {cell}
+                                        </td>
+                                      ))}
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          );
+                        }
+
+                        return null;
+                      })}
+                    </div>
+                  ) : (
+                    section.paragraphs.map((paragraph, pIdx) => {
+                      const isOpeningLead = idx === 0 && pIdx === 0;
+                      return (
+                        <p
+                          key={pIdx}
+                          className={
+                            isOpeningLead
+                              ? "text-xl leading-[1.68] text-zinc-100 sm:text-[1.32rem]"
+                              : "text-zinc-300"
+                          }
+                        >
+                          {paragraph}
+                        </p>
+                      );
+                    })
+                  )}
                 </section>
               );
             })}

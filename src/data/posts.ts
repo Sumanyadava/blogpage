@@ -62,7 +62,7 @@ export type Post = z.infer<typeof PostSchema>;
 const rawPosts: Post[] = [
   {
     slug: "time-travel-in-git",
-    title: "Time Travel in Git",
+    title: "Timetraveling in Git",
     displayTitle: "TIME TRAVELING WITH GIT",
     category: "Engineering",
     year: "2026",

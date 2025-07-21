@@ -32,22 +32,51 @@ export type Post = z.infer<typeof PostSchema>;
 
 const rawPosts: Post[] = [
   {
-    slug: "limitations",
-    title: "Limitations",
-    displayTitle: "LIMITATIONS",
-    category: "Design",
+    slug: "time-travel-in-git",
+    title: "Time Travel in Git",
+    displayTitle: "TIME TRAVEL IN GIT",
+    category: "Engineering",
     year: "2026",
-    readTime: "5 min read",
+    readTime: "6 min read",
     excerpt:
-      "Designing within tight typographic and frame-budget constraints to make every pixel earn its place.",
+      "How a single flag lets you backdate commits to yesterday—and what GitHub actually reads when it paints your contribution graph.",
     accentColor: "#3b6e8c",
     secondaryColor: "#0f202b",
     issueNumber: "01",
     content: [
       {
         paragraphs: [
-          "Constraints are the quiet architecture behind memorable interfaces. When we strip away decorative chrome, scale, contrast, and rhythm do all the heavy lifting.",
-          "By locking the layout to a strict three-column HUD, the viewport becomes a disciplined stage where typography and imagery share equal weight.",
+          "Git is famously immutable, yet its clock is completely voluntary. If you forget to commit your work yesterday—or simply want to understand how Git records history—one line lets you place a commit on any day you choose: git commit --date=\"2025-07-21\" -m \"adding blog page\".",
+          "It feels like time travel, because the moment you push it to GitHub, that date lights up in your commit log and contribution graph as if you shipped it back on July 21, 2025. The trick works because Git does not ask a central server what time it is; it simply trusts the timestamp written into the commit object on your own machine.",
+        ],
+      },
+      {
+        heading: "How the Command Works",
+        paragraphs: [
+          "Every piece of git commit --date=\"2025-07-21\" -m \"adding blog page\" has a direct job. The git commit subcommand packages your staged changes into a permanent snapshot. The -m flag attaches the commit message inline so Git does not open your editor. And --date=\"2025-07-21\" overrides the Author Date stored inside that commit header.",
+          "Git accepts more than just bare YYYY-MM-DD strings. You can pass full ISO timestamps with a timezone offset like \"2025-07-21T18:30:00+05:30\", or natural relative formats such as \"yesterday\" or \"3 days ago\". When you omit the time and timezone, Git fills them in from your current local clock and offset.",
+        ],
+      },
+      {
+        heading: "The Two Clocks Inside Every Commit",
+        paragraphs: [
+          "Most developers assume a commit has a single timestamp. In reality, Git stores two completely separate dates on every commit object: the Author Date (when the code was originally written) and the Committer Date (when the commit was actually applied to the branch).",
+          "Passing --date=\"2025-07-21\" only rewrites the Author Date. Your Committer Date remains right now. Because GitHub's contribution graph and default log view primarily read the Author Date, that single flag is enough to shift the commit to July 21, 2025 on your profile—even though inspecting git log --format=fuller will still show the true time it was committed.",
+          "If you ever want both timestamps to match—for instance, when migrating an old local archive cleanly—you can pass the environment variable alongside the command: GIT_COMMITTER_DATE=\"2025-07-21T12:00:00\" git commit --date=\"2025-07-21T12:00:00\" -m \"adding blog page\".",
+        ],
+      },
+      {
+        heading: "Editing a Commit You Already Made",
+        paragraphs: [
+          "If the commit is already sitting at the top of your branch and you haven't pushed it to a shared repo, you don't need to redo the work. Running git commit --amend --no-edit --date=\"2025-07-21\" rewrites only the Author Date of the latest commit while keeping its files and message intact.",
+          "Once pushed, the timeline updates on GitHub as long as the commit lives on your default branch (or a merged branch) and the email attached to the commit matches an email verified on your GitHub account.",
+        ],
+      },
+      {
+        heading: "When You Should—and Shouldn't—Touch the Clock",
+        paragraphs: [
+          "Backdating commits is genuinely useful when importing legacy project notes, preserving the real completion date of offline work, or learning how Git's internals separate authorship from recording.",
+          "On production teams, though, leave the clock alone. Honest timestamps make incident response, bisecting regressions, and release audits trustworthy. Treat Git's timeline flag like a lens for understanding how commits work—not a shortcut for rewriting team history.",
         ],
       },
     ],

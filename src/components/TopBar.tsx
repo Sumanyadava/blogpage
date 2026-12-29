@@ -26,12 +26,14 @@ export function TopBar({
       <nav aria-label="Primary" className="flex items-center gap-6">
         <Link
           href="/"
+          scroll={false}
           className="transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
         >
           Home
         </Link>
         <Link
           href="/#work"
+          scroll={false}
           className="transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
         >
           Work

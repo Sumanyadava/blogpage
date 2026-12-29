@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useCallback, type MouseEvent } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import type { Post } from "@/data/posts";
@@ -8,62 +9,78 @@ interface PosterCardProps {
   post: Post;
   isActive: boolean;
   isScrolling: boolean;
+  isEntering?: boolean;
+  skipMountAnimation?: boolean;
+  disableTransition?: boolean;
   index: number;
-  activeIndex: number;
-  cardRef: (el: HTMLDivElement | null) => void;
+  position: -1 | 0 | 1;
+  onRegisterRef: (index: number, el: HTMLDivElement | null) => void;
+  onSelect?: (slug: string, event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
-export function PosterCard({
+export const PosterCard = memo(function PosterCard({
   post,
   isActive,
   isScrolling,
+  isEntering = false,
+  skipMountAnimation = false,
+  disableTransition = false,
   index,
-  activeIndex,
-  cardRef,
+  position,
+  onRegisterRef,
+  onSelect,
 }: PosterCardProps) {
-  const targetScale = isScrolling
-    ? isActive
-      ? 0.66
-      : 0.58
-    : isActive
-      ? 1.12
-      : 0.74;
+  const targetScale = isEntering
+    ? 0.35
+    : isScrolling
+      ? isActive
+        ? 0.66
+        : 0.58
+      : isActive
+        ? 1.12
+        : 0.74;
 
-  const targetOpacity = isScrolling
-    ? isActive
-      ? 0.75
-      : 0.25
-    : isActive
-      ? 1
-      : 0.3;
+  const targetY = isScrolling ? 0 : position * 86;
 
-  const targetY =
-    isScrolling || index === activeIndex
-      ? 0
-      : index < activeIndex
-        ? -86
-        : 86;
+  const setRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      onRegisterRef(index, el);
+    },
+    [index, onRegisterRef]
+  );
+
+  const handleClick = useCallback(
+    (event: MouseEvent<HTMLAnchorElement>) => {
+      onSelect?.(post.slug, event);
+    },
+    [onSelect, post.slug]
+  );
 
   return (
     <div
-      ref={cardRef}
+      ref={setRef}
       data-index={index}
       className="-my-20 flex w-full justify-center"
     >
       <motion.div
+        initial={skipMountAnimation ? false : undefined}
         animate={{
           scale: targetScale,
-          opacity: targetOpacity,
           y: targetY,
         }}
-        transition={{
-          duration: isScrolling ? 0.35 : 0.5,
-          ease: [0.16, 1, 0.3, 1],
-        }}
+        transition={
+          disableTransition
+            ? { duration: 0 }
+            : {
+                duration: isScrolling ? 0.35 : 0.5,
+                ease: [0.16, 1, 0.3, 1],
+              }
+        }
         className="relative w-full max-w-[320px] sm:max-w-[360px] md:max-w-[400px] bg-black"
       >
         <Link
           href={`/posts/${post.slug}`}
+          onClick={handleClick}
           className="group relative block aspect-[3/4] w-full overflow-hidden rounded-sm border border-white/10 bg-zinc-900/80 shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
         >
           {/* Poster ambient gradient artwork */}
@@ -110,4 +127,4 @@ export function PosterCard({
       </motion.div>
     </div>
   );
-}
+});
